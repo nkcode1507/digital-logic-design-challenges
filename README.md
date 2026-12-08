@@ -1,10 +1,10 @@
-Copy and paste this directly into your root `README.md` on GitHub—it combines both challenges with every required section (problem statement, I/O tables, Boolean derivations, optimisation steps, gate counts, logic depths, simulation commands, and screenshot placeholders).
 
-```markdown
 # Digital Logic Design Challenges
 
 Structural Verilog implementations, Boolean minimisation, gate-count/logic-depth analysis, and simulation verification (EDA Playground with Icarus Verilog + GTKWave) for both Digital Logic Design challenges.
-
+## Quick Navigation
+* **[Challenge A: BCD-to-7-Segment Decoder →](./Challenge_A_BCD_to_7Seg)**
+* **[Challenge B: 4-Bit Adder-Subtractor →](./Challenge_B_4Bit_Adder_Subtractor)**
 ## Summary of Results
 
 | Challenge | Circuit | Permitted Primitives | Total Gates | Max Logic Depth | Verification |
