@@ -4,7 +4,7 @@
 Structural Verilog implementations, Boolean minimisation, gate-count/logic-depth analysis, and simulation verification (EDA Playground with Icarus Verilog + GTKWave) for both Digital Logic Design challenges.
 ## Quick Navigation
 * **[Challenge A: BCD-to-7-Segment Decoder →](./Challenge_A_BCD_to_7Seg)**
-* **[Challenge B: 4-Bit Adder-Subtractor →](./Challenge_B_4Bit_Adder_Subtractor)**
+* **[Challenge B: 4-Bit Adder-Subtractor →](./Challenge_B)**
 ## Summary of Results
 
 | Challenge | Circuit | Permitted Primitives | Total Gates | Max Logic Depth | Verification |
