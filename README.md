@@ -1,16 +1,16 @@
+Copy and paste this complete `README.md` into your root repository file on GitHub:
 
+```markdown
 # Digital Logic Design Challenges
 
-Structural Verilog implementations, Boolean minimisation, gate-count/logic-depth analysis, and simulation verification (EDA Playground with Icarus Verilog + GTKWave) for both Digital Logic Design challenges.
-## Quick Navigation
-* **[Challenge A: BCD-to-7-Segment Decoder →](./Challenge_A_BCD_to_7Seg)**
-* **[Challenge B: 4-Bit Adder-Subtractor →](./CHALLENGE_B)**
+Structural Verilog implementations, Karnaugh-map minimisation, gate-count/logic-depth analysis, and simulation verification (EDA Playground with Icarus Verilog + GTKWave) for both Digital Logic Design challenges.
+
 ## Summary of Results
 
 | Challenge | Circuit | Permitted Primitives | Total Gates | Max Logic Depth | Verification |
 | :--- | :--- | :---: | :---: | :---: | :--- |
-| **Challenge A** | BCD-to-7-Segment Decoder (Common-Cathode, Active-HIGH) | 2-input `NAND` only | **20** | **7** | 10 / 10 BCD digits PASS (0 errors) |
-| **Challenge B** | 4-Bit Combinational Adder-Subtractor | 2-input `NAND` only | **50** | **15** | 512 / 512 combinations PASS (0 errors) |
+| **[Challenge A](./Challenge_A_BCD_to_7Seg)** | BCD-to-7-Segment Decoder (Common-Cathode, Active-HIGH) | 2-input `NAND` only | **20** | **7** | 10 / 10 BCD digits PASS (0 errors) |
+| **[Challenge B](./Challenge_B_4Bit_Adder_Subtractor)** | 4-Bit Combinational Adder-Subtractor | 2-input `NAND` only | **50** | **15** | 512 / 512 combinations PASS (0 errors) |
 
 ## Repository Structure
 
@@ -64,19 +64,88 @@ Design and verify a combinational **BCD-to-7-segment decoder** that converts a 4
 | **9** | 1 | 0 | 0 | 1 | 1 | 1 | 1 | 1 | 0 | 1 | 1 |
 | **10–15** | 1 | 0/1 | 1/0 | 0/1 | X | X | X | X | X | X | X |
 
-## 3. Boolean Derivation & Optimisation Approach
+## 3. Karnaugh Maps & Boolean Derivation
 
-### Minimal Two-Level SOP Expressions (K-Map with Don't-Cares 10–15)
+Rows = `D3 D2`, Columns = `D1 D0` (Gray code order: `00`, `01`, `11`, `10`). Minterms `10`–`15` are don't-cares (`X`).
 
-* `a = D3 + D1 + D2·D0 + D2'·D0'`
-* `b = D2' + D1'·D0' + D1·D0`
-* `c = D2 + D1' + D0`
-* `d = D3 + D2'·D0' + D2'·D1 + D1·D0' + D2·D1'·D0`
-* `e = D2'·D0' + D1·D0'`
-* `f = D3 + D1'·D0' + D2·D1' + D2·D0'`
-* `g = D3 + D2'·D1 + D2·D1' + D1·D0'`
+### Segment `a`
 
-### Multi-Level OFF-Set Factorisation & Shared Intermediate Logic
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 1 | 0 | 1 | 1 |
+| **`01`** | 0 | 1 | 1 | 1 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 1 | X | X |
+
+* **Minimised SOP:** `a = D3 + D1 + D2·D0 + D2'·D0'`
+
+### Segment `b`
+
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 1 | 1 | 1 | 1 |
+| **`01`** | 1 | 0 | 1 | 0 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 1 | X | X |
+
+* **Minimised SOP:** `b = D2' + D1'·D0' + D1·D0`
+
+### Segment `c`
+
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 1 | 1 | 1 | 0 |
+| **`01`** | 1 | 1 | 1 | 1 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 1 | X | X |
+
+* **Minimised SOP:** `c = D2 + D1' + D0`
+
+### Segment `d`
+
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 1 | 0 | 1 | 1 |
+| **`01`** | 0 | 1 | 0 | 1 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 1 | X | X |
+
+* **Minimised SOP:** `d = D3 + D2'·D0' + D2'·D1 + D1·D0' + D2·D1'·D0`
+
+### Segment `e`
+
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 1 | 0 | 0 | 1 |
+| **`01`** | 0 | 0 | 0 | 1 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 0 | X | X |
+
+* **Minimised SOP:** `e = D2'·D0' + D1·D0'`
+
+### Segment `f`
+
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 1 | 0 | 0 | 0 |
+| **`01`** | 1 | 1 | 0 | 1 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 1 | X | X |
+
+* **Minimised SOP:** `f = D3 + D1'·D0' + D2·D1' + D2·D0'`
+
+### Segment `g`
+
+| `D3 D2 \ D1 D0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`00`** | 0 | 0 | 1 | 1 |
+| **`01`** | 1 | 1 | 0 | 1 |
+| **`11`** | X | X | X | X |
+| **`10`** | 1 | 1 | X | X |
+
+* **Minimised SOP:** `g = D3 + D2'·D1 + D2·D1' + D1·D0'`
+
+### Optimisation Approach & Shared Intermediate Logic
 
 Implementing the seven SOP equations independently requires ~45–55 NAND2 gates. By factoring the OFF-sets and sharing intermediate nodes across outputs, the total drops to **20 NAND2 gates**:
 
@@ -150,23 +219,78 @@ Design and verify a single 4-bit combinational **adder-subtractor** using **only
 | `COUT` | Output | 1-bit | Carry-out (`1` iff `SUB = 0` and `A + B > 15`; `0` when `SUB = 1`) |
 | `BORROW` | Output | 1-bit | Borrow-out (`1` iff `SUB = 1` and `A < B`; `0` when `SUB = 0`) |
 
-## 3. Boolean Derivation & Optimisation Approach
+## 3. Modular Karnaugh Maps & Boolean Derivation
 
-Using 2's-complement arithmetic (`A - B = A + (~B) + 1`), both operations share one carry chain with `B'[i] = B[i] ^ SUB` and `C0 = SUB`. Three optimisations reduce the gate count from 58 (naive ripple-carry) to **50 NAND2 gates**:
+Because a full 9-variable K-map (`A[3:0]`, `B[3:0]`, `SUB`) has 512 cells, minimisation is performed per stage using 2's-complement arithmetic (`A - B = A + (~B) + 1`, with `B'[i] = B[i] ^ SUB` and `C0 = SUB`).
 
-1. **Merged Bit-0 Slice (6 gates instead of 13):**
-* `RESULT[0] = A[0] ^ (B[0] ^ SUB) ^ SUB = A[0] ^ B[0]` (mode-independent).
-* Reusing internal XOR nodes `x0_1 = ~(A[0] & B[0])` and `x0_3 = ~(~A[0] & B[0])`, the carry out of Bit 0 takes just 2 extra gates: `u0 = ~(x0_3 & SUB)` and `C1 = ~(x0_1 & u0)`, evaluating to `A[0] & B[0]` when `SUB = 0` and `A[0] | ~B[0]` when `SUB = 1`.
+### 1. Merged Bit-0 Slice (`RESULT[0]` and `C1`)
 
+**`RESULT[0]`** (Rows = `SUB`, Columns = `A0 B0`):
 
-2. **Minimal 9-Gate NAND2 Full Adders for Bits 1–3 (13 gates per bit):**
-* `B'[i] = B[i] ^ SUB` (4 gates) feeds a 9-gate NAND2 full adder: `P[i] = A[i] ^ B'[i]`, `RESULT[i] = P[i] ^ C[i]`, and `C[i+1] = ~(~(A[i] & B'[i]) & ~(P[i] & C[i]))`.
+| `SUB \ A0 B0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`0`** | 0 | 1 | 0 | 1 |
+| **`1`** | 0 | 1 | 0 | 1 |
 
+* **Minimised Expression:** `RESULT[0] = A0'·B0 + A0·B0' = A0 ⊕ B0` (independent of `SUB`)
 
-3. **Shared Status-Flag Gating (5 gates instead of 6):**
-* `COUT = C4 & ~SUB` and `BORROW = ~C4 & SUB` share `s_t = ~(C4 & SUB)`: `COUT = ~(~(C4 & s_t))` and `BORROW = ~(~(SUB & s_t))`, eliminating a separate `~SUB` inverter.
+**`C1`** (Rows = `SUB`, Columns = `A0 B0`):
 
+| `SUB \ A0 B0` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`0`** | 0 | 0 | 1 | 0 |
+| **`1`** | 1 | 0 | 1 | 1 |
 
+* **Minimised SOP:** `C1 = A0·B0 + SUB·A0 + SUB·B0' = A0·B0 + SUB·(A0 + B0')`
+
+### 2. Full Adder Slice for Bits 1–3 (`B'i = Bi ⊕ SUB`)
+
+**`RESULT[i]`** (Rows = `Ci`, Columns = `Ai B'i`):
+
+| `Ci \ Ai B'i` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`0`** | 0 | 1 | 0 | 1 |
+| **`1`** | 1 | 0 | 1 | 0 |
+
+* **Minimised Expression:** `RESULT[i] = Ai ⊕ B'i ⊕ Ci`
+
+**`C[i+1]`** (Rows = `Ci`, Columns = `Ai B'i`):
+
+| `Ci \ Ai B'i` | `00` | `01` | `11` | `10` |
+| --- | --- | --- | --- | --- |
+| **`0`** | 0 | 0 | 1 | 0 |
+| **`1`** | 0 | 1 | 1 | 1 |
+
+* **Minimised SOP:** `C[i+1] = Ai·B'i + Ai·Ci + B'i·Ci`
+* **NAND2-Shared Form:** `C[i+1] = Ai·B'i + (Ai ⊕ B'i)·Ci`
+
+### 3. Status-Flag Gating (`COUT` and `BORROW`)
+
+**`COUT`** (Rows = `C4`, Columns = `SUB`):
+
+| `C4 \ SUB` | `0` | `1` |
+| --- | --- | --- |
+| **`0`** | 0 | 0 |
+| **`1`** | 1 | 0 |
+
+* **Minimised Expression:** `COUT = C4 · SUB'`
+
+**`BORROW`** (Rows = `C4`, Columns = `SUB`):
+
+| `C4 \ SUB` | `0` | `1` |
+| --- | --- | --- |
+| **`0`** | 0 | 1 |
+| **`1`** | 0 | 0 |
+
+* **Minimised Expression:** `BORROW = C4' · SUB`
+
+### Optimisation Approach & Shared Intermediate Logic
+
+Three structural optimisations reduce the gate count from 58 (naive ripple-carry) to **50 NAND2 gates**:
+
+1. **Merged Bit-0 Slice (6 gates instead of 13):** Reusing internal XOR nodes `x0_1 = ~(A[0] & B[0])` and `x0_3 = ~(~A[0] & B[0])`, the carry out of Bit 0 takes just 2 extra gates: `u0 = ~(x0_3 & SUB)` and `C1 = ~(x0_1 & u0)`.
+2. **Minimal 9-Gate NAND2 Full Adders for Bits 1–3 (13 gates per bit):** `B'[i] = B[i] ^ SUB` (4 gates) feeds a 9-gate NAND2 full adder that reuses the internal half-adder NAND terms to generate `C[i+1]` in one extra gate.
+3. **Shared Status-Flag Gating (5 gates instead of 6):** `COUT = C4 & ~SUB` and `BORROW = ~C4 & SUB` share `s_t = ~(C4 & SUB)`: `COUT = ~(~(C4 & s_t))` and `BORROW = ~(~(SUB & s_t))`, eliminating a separate `~SUB` inverter.
 
 ## 4. Gate Count & Logic Depth (Challenge B)
 
@@ -197,3 +321,7 @@ gtkwave dump.vcd
 ```
 
 * **Result:** `EXHAUSTIVE VERIFICATION PASSED: 512 / 512 combinations, 0 ERRORS.` (`BORROW = 0` throughout addition, `COUT = 0` throughout subtraction).
+
+```
+
+```
