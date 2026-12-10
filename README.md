@@ -7,7 +7,7 @@ Structural Verilog implementations, Karnaugh-map minimisation, gate-count/logic-
 | Challenge | Circuit | Permitted Primitives | Total Gates | Max Logic Depth | Verification |
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **[Challenge A](./Challenge_A_BCD_to_7Seg)** | BCD-to-7-Segment Decoder (Common-Cathode, Active-HIGH) | 2-input `NAND` only | **20** | **7** | 10 / 10 BCD digits PASS (0 errors) |
-| **[Challenge B](./Challenge_B_4Bit_Adder_Subtractor)** | 4-Bit Combinational Adder-Subtractor | 2-input `NAND` only | **50** | **15** | 512 / 512 combinations PASS (0 errors) |
+
 
 ## Repository Structure
 
@@ -195,126 +195,6 @@ gtkwave dump.vcd
 
 ---
 
-# Challenge B: 4-Bit Combinational Adder-Subtractor
 
-## 1. Problem Statement & Objective
 
-Design and verify a single 4-bit combinational **adder-subtractor** using **only 2-input NAND gates** in structural Verilog. Mode input `SUB` selects addition (`SUB = 0`, `A + B`) or subtraction (`SUB = 1`, `A - B`), with status flags `COUT` and `BORROW` gated so the inactive flag is always LOW (`0`).
 
-## 2. Input & Output Descriptions
-
-| Signal | Direction | Width | Description |
-| --- | --- | --- | --- |
-| `A[3:0]` | Input | 4-bit | 4-bit unsigned operand A (`0`–`15`) |
-| `B[3:0]` | Input | 4-bit | 4-bit unsigned operand B (`0`–`15`) |
-| `SUB` | Input | 1-bit | Mode select (`0` = Addition `A + B`, `1` = Subtraction `A - B`) |
-| `RESULT[3:0]` | Output | 4-bit | Lower 4 bits of `A + B` (`SUB = 0`) or `A - B` (`SUB = 1`) |
-| `COUT` | Output | 1-bit | Carry-out (`1` iff `SUB = 0` and `A + B > 15`; `0` when `SUB = 1`) |
-| `BORROW` | Output | 1-bit | Borrow-out (`1` iff `SUB = 1` and `A < B`; `0` when `SUB = 0`) |
-
-## 3. Modular Karnaugh Maps & Boolean Derivation
-
-Because a full 9-variable K-map (`A[3:0]`, `B[3:0]`, `SUB`) has 512 cells, minimisation is performed per stage using 2's-complement arithmetic (`A - B = A + (~B) + 1`, with `B'[i] = B[i] ^ SUB` and `C0 = SUB`).
-
-### 1. Merged Bit-0 Slice (`RESULT[0]` and `C1`)
-
-**`RESULT[0]`** (Rows = `SUB`, Columns = `A0 B0`):
-
-| `SUB \ A0 B0` | `00` | `01` | `11` | `10` |
-| --- | --- | --- | --- | --- |
-| **`0`** | 0 | 1 | 0 | 1 |
-| **`1`** | 0 | 1 | 0 | 1 |
-
-* **Minimised Expression:** `RESULT[0] = A0'·B0 + A0·B0' = A0 ⊕ B0` (independent of `SUB`)
-
-**`C1`** (Rows = `SUB`, Columns = `A0 B0`):
-
-| `SUB \ A0 B0` | `00` | `01` | `11` | `10` |
-| --- | --- | --- | --- | --- |
-| **`0`** | 0 | 0 | 1 | 0 |
-| **`1`** | 1 | 0 | 1 | 1 |
-
-* **Minimised SOP:** `C1 = A0·B0 + SUB·A0 + SUB·B0' = A0·B0 + SUB·(A0 + B0')`
-
-### 2. Full Adder Slice for Bits 1–3 (`B'i = Bi ⊕ SUB`)
-
-**`RESULT[i]`** (Rows = `Ci`, Columns = `Ai B'i`):
-
-| `Ci \ Ai B'i` | `00` | `01` | `11` | `10` |
-| --- | --- | --- | --- | --- |
-| **`0`** | 0 | 1 | 0 | 1 |
-| **`1`** | 1 | 0 | 1 | 0 |
-
-* **Minimised Expression:** `RESULT[i] = Ai ⊕ B'i ⊕ Ci`
-
-**`C[i+1]`** (Rows = `Ci`, Columns = `Ai B'i`):
-
-| `Ci \ Ai B'i` | `00` | `01` | `11` | `10` |
-| --- | --- | --- | --- | --- |
-| **`0`** | 0 | 0 | 1 | 0 |
-| **`1`** | 0 | 1 | 1 | 1 |
-
-* **Minimised SOP:** `C[i+1] = Ai·B'i + Ai·Ci + B'i·Ci`
-* **NAND2-Shared Form:** `C[i+1] = Ai·B'i + (Ai ⊕ B'i)·Ci`
-
-### 3. Status-Flag Gating (`COUT` and `BORROW`)
-
-**`COUT`** (Rows = `C4`, Columns = `SUB`):
-
-| `C4 \ SUB` | `0` | `1` |
-| --- | --- | --- |
-| **`0`** | 0 | 0 |
-| **`1`** | 1 | 0 |
-
-* **Minimised Expression:** `COUT = C4 · SUB'`
-
-**`BORROW`** (Rows = `C4`, Columns = `SUB`):
-
-| `C4 \ SUB` | `0` | `1` |
-| --- | --- | --- |
-| **`0`** | 0 | 1 |
-| **`1`** | 0 | 0 |
-
-* **Minimised Expression:** `BORROW = C4' · SUB`
-
-### Optimisation Approach & Shared Intermediate Logic
-
-Three structural optimisations reduce the gate count from 58 (naive ripple-carry) to **50 NAND2 gates**:
-
-1. **Merged Bit-0 Slice (6 gates instead of 13):** Reusing internal XOR nodes `x0_1 = ~(A[0] & B[0])` and `x0_3 = ~(~A[0] & B[0])`, the carry out of Bit 0 takes just 2 extra gates: `u0 = ~(x0_3 & SUB)` and `C1 = ~(x0_1 & u0)`.
-2. **Minimal 9-Gate NAND2 Full Adders for Bits 1–3 (13 gates per bit):** `B'[i] = B[i] ^ SUB` (4 gates) feeds a 9-gate NAND2 full adder that reuses the internal half-adder NAND terms to generate `C[i+1]` in one extra gate.
-3. **Shared Status-Flag Gating (5 gates instead of 6):** `COUT = C4 & ~SUB` and `BORROW = ~C4 & SUB` share `s_t = ~(C4 & SUB)`: `COUT = ~(~(C4 & s_t))` and `BORROW = ~(~(SUB & s_t))`, eliminating a separate `~SUB` inverter.
-
-## 4. Gate Count & Logic Depth (Challenge B)
-
-* **Gate Type Breakdown:** 50 × 2-input `nand` primitives (0 other gates, 0 `assign`, 0 `always`)
-* **Final Gate Count:** **50**
-* **Maximum Logic Depth:** **15**
-
-| Stage | Gate Instances | Gate Type | Count | Output Depth |
-| --- | --- | --- | --- | --- |
-| Bit 0 (Merged LSB) | `G01`–`G06` | `nand` (2-in) | 6 | `RESULT[0]`: 3, `C1`: 4 |
-| Bit 1 (`B1^SUB` + FA1) | `G07`–`G19` | `nand` (2-in) | 13 | `RESULT[1]`: 9, `C2`: 8 |
-| Bit 2 (`B2^SUB` + FA2) | `G20`–`G32` | `nand` (2-in) | 13 | `RESULT[2]`: 11, `C3`: 10 |
-| Bit 3 (`B3^SUB` + FA3) | `G33`–`G45` | `nand` (2-in) | 13 | `RESULT[3]`: 13, `C4`: 12 |
-| Status Gating (`COUT`, `BORROW`) | `G46`–`G50` | `nand` (2-in) | 5 | `COUT`: 15, `BORROW`: 15 |
-| **Total** | **`G01`–`G50**` | **2-input `nand**` | **50** | **Max Logic Depth: 15** |
-
-**Critical Path (Depth = 15):**
-
-* `B[1]/SUB → bx1_1 (1) → bx1_2 (2) → be1 (3) → f1_1 (4) → f1_2 (5) → p1 (6) → f1_5 (7) → C2 (8) → f2_5 (9) → C3 (10) → f3_5 (11) → C4 (12) → s_t (13) → ncout/nbor (14) → COUT/BORROW (15)`
-
-## 5. Simulation & Verification (Challenge B)
-
-```bash
-iverilog -Wall -o addsub4.vvp Challenge_B_4Bit_Adder_Subtractor/adder_subtractor_4bit.v Challenge_B_4Bit_Adder_Subtractor/tb_adder_subtractor_4bit.v
-vvp addsub4.vvp
-gtkwave dump.vcd
-
-```
-
-* **Result:** `EXHAUSTIVE VERIFICATION PASSED: 512 / 512 combinations, 0 ERRORS.` (`BORROW = 0` throughout addition, `COUT = 0` throughout subtraction).
-
-```
-
-```
