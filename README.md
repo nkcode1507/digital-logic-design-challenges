@@ -1,6 +1,3 @@
-Copy and paste this complete `README.md` into your root repository file on GitHub:
-
-```markdown
 # Digital Logic Design Challenges
 
 Structural Verilog implementations, Karnaugh-map minimisation, gate-count/logic-depth analysis, and simulation verification (EDA Playground with Icarus Verilog + GTKWave) for both Digital Logic Design challenges.
@@ -30,10 +27,6 @@ digital-logic-design-challenges/
         ├── eda_playground.png
         ├── gtkwave_overview.png
         └── gtkwave_zoomed.png
-
-```
-
----
 
 # Challenge A: BCD-to-7-Segment Decoder
 
