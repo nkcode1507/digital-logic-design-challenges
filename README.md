@@ -28,6 +28,7 @@ digital-logic-design-challenges/
         ├── gtkwave_overview.png
         └── gtkwave_zoomed.png
 
+```
 
 ---
 
