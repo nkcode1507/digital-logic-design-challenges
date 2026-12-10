@@ -9,6 +9,8 @@ Structural Verilog implementations, Karnaugh-map minimisation, gate-count/logic-
 | **[Challenge A](./Challenge_A_BCD_to_7Seg)** | BCD-to-7-Segment Decoder (Common-Cathode, Active-HIGH) | 2-input `NAND` only | **20** | **7** | 10 / 10 BCD digits PASS (0 errors) |
 
 
+
+
 ## Repository Structure
 
 ```text
@@ -27,6 +29,10 @@ digital-logic-design-challenges/
         ├── eda_playground.png
         ├── gtkwave_overview.png
         └── gtkwave_zoomed.png
+
+```
+
+---
 
 # Challenge A: BCD-to-7-Segment Decoder
 
@@ -194,7 +200,4 @@ gtkwave dump.vcd
 * **Result:** `ALL 10 BCD DIGITS (0-9) PASSED WITH 0 ERRORS.` (inputs `10`–`15` verified as don't-care).
 
 ---
-
-
-
 
